@@ -1,0 +1,575 @@
+<title>Little Ears</title>
+<meta name="claude:search" content="A phone-sized prototype of Little Ears, a story maker for parents of toddlers. A parent sets up a child profile, types a short prompt, picks social story, adventure or bedtime, reviews and edits the generated story, approves it, then plays it aloud with a cast of character voices. Approved stories collect in a library for replays. Soft sky and sunshine colors with rounded type.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a single phone-width column like a real mobile app, with a sticky top bar and a bottom tab bar. */
+:root {
+  --bg: #EEF3F7;
+  --surface: #FFFFFF;
+  --surface-2: #F6F9FB;
+  --ink: #1C2B36;
+  --muted: #5B6B77;
+  --line: #D8E2E9;
+  --accent: #F2B632;
+  --accent-ink: #4A3300;
+  --sky: #2F6F9E;
+  --sky-soft: #DCEBF5;
+  --leaf: #2E7D5B;
+  --leaf-soft: #DDF1E6;
+  --rose: #B4475F;
+  --rose-soft: #F8E1E6;
+  --warn-soft: #FFF3D6;
+  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1A22; --surface: #17242E; --surface-2: #1C2C37; --ink: #E8F0F5; --muted: #9DB0BD; --line: #2A3B47;
+    --accent: #F5C24F; --accent-ink: #3A2800; --sky: #8CC3EA; --sky-soft: #1E3546; --leaf: #7FD1A8; --leaf-soft: #17342A;
+    --rose: #F09AAE; --rose-soft: #3A1F27; --warn-soft: #3A3017; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1A22; --surface: #17242E; --surface-2: #1C2C37; --ink: #E8F0F5; --muted: #9DB0BD; --line: #2A3B47;
+  --accent: #F5C24F; --accent-ink: #3A2800; --sky: #8CC3EA; --sky-soft: #1E3546; --leaf: #7FD1A8; --leaf-soft: #17342A;
+  --rose: #F09AAE; --rose-soft: #3A1F27; --warn-soft: #3A3017; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+header.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; }
+.brand svg { flex: none; }
+.proto-tag { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+main { flex: 1; padding-block: 4px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.sub { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: .95rem; }
+label.field .hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+input[type="text"], input[type="number"], textarea {
+  font: inherit; color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; width: 100%;
+}
+textarea { min-height: 96px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 12px 18px; font-weight: 700; min-height: 48px; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: var(--surface-2); border: 1.5px solid var(--line); color: var(--ink); }
+.btn-leaf { background: var(--leaf); color: var(--surface); }
+.btn-danger { background: var(--rose-soft); color: var(--rose); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 140px; }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mode { border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.mode b { font-family: var(--font-display); font-weight: 600; font-size: .98rem; }
+.mode span { font-size: .78rem; color: var(--muted); line-height: 1.3; }
+.mode[aria-pressed="true"] { border-color: var(--sky); background: var(--sky-soft); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1.5px dashed var(--line); border-radius: 999px; padding: 6px 12px; font-size: .88rem; color: var(--ink); background: transparent; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; width: fit-content; }
+.status.draft { background: var(--warn-soft); color: var(--accent-ink); }
+.status.approved { background: var(--leaf-soft); color: var(--leaf); }
+.cast { display: flex; flex-wrap: wrap; gap: 8px; }
+.cast .who { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 4px; font-size: .88rem; }
+.dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: .8rem; flex: none; }
+.script { display: flex; flex-direction: column; gap: 10px; }
+.line { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.line .body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.line .spk { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.line textarea { min-height: 0; padding: 8px 10px; font-size: 1rem; line-height: 1.45; border-color: transparent; background: transparent; resize: none; overflow: hidden; }
+.line textarea:hover { border-color: var(--line); }
+.line textarea:focus { background: var(--surface-2); border-color: var(--sky); }
+.line.edited textarea { background: var(--sky-soft); }
+.gate { background: var(--warn-soft); border-radius: 14px; padding: 12px 14px; font-size: .92rem; display: flex; gap: 10px; align-items: flex-start; }
+.gate svg { flex: none; margin-top: 2px; }
+.loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 16px; text-align: center; }
+.moon { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); box-shadow: inset -14px -6px 0 0 var(--surface); }
+@media (prefers-reduced-motion: no-preference) { .moon { animation: bob 1.6s ease-in-out infinite; } }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+.player { text-align: center; align-items: center; }
+.player .now { font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; min-height: 4.5em; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.bigplay { width: 96px; height: 96px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+.progress { width: 100%; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.progress > div { height: 100%; background: var(--sky); width: 0; transition: width .3s; }
+.lib-item { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; }
+.lib-item .art { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; }
+.lib-item .meta { min-width: 0; }
+.lib-item .meta h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-item .meta p { font-size: .85rem; color: var(--muted); }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1.5px solid var(--line); }
+.iconbtn[aria-pressed="true"] { color: var(--rose); border-color: var(--rose); background: var(--rose-soft); }
+.lib-actions { display: flex; gap: 8px; }
+.example { font-size: .72rem; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: .04em; }
+.empty { text-align: center; padding: 28px 12px; color: var(--muted); }
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+nav.tabs .inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs button { padding: 10px 4px 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .8rem; font-weight: 700; color: var(--muted); min-height: 56px; }
+nav.tabs button[aria-current="page"] { color: var(--sky); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; z-index: 7; max-width: calc(100% - 32px); text-align: center; }
+.note { font-size: .82rem; color: var(--muted); }
+.confirm { background: var(--rose-soft); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .9rem; }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--sky-soft)"/><path d="M12 22c-2.5-1.5-3.5-4-3.5-6.5a8.5 8.5 0 0 1 17 0c0 3-1.5 4.5-3 5.5-1.6 1-2 2-2 3.5a3 3 0 0 1-5.5 1.5" fill="none" stroke="var(--sky)" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 15.5a3.5 3.5 0 0 1 7 0c0 1.6-1.4 2.2-2.2 3" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Little Ears
+    </div>
+    <span class="proto-tag">Prototype v0.1</span>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabs" aria-label="Main">
+    <div class="inner">
+      <button data-tab="create"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New story</button>
+      <button data-tab="library"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.5-1 3 15-3.5 1z"/></svg>Library</button>
+      <button data-tab="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Child</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- storage (per-viewer convenience only) ----------
+  const KEY = "little-ears-v01";
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ profile: state.profile, library: state.library })); } catch (e) {} }
+
+  const DEFAULT_PROFILE = { name: "Sam", age: 2, buddy: "Biscuit", buddyKind: "puppy", favorites: "trucks, the moon, blueberries", people: "Mama, Dada, Grandma" };
+
+  const state = {
+    tab: "create",
+    profile: Object.assign({}, DEFAULT_PROFILE),
+    library: [],
+    draft: null,         // story under review
+    variant: 0,
+    mode: "social",
+    prompt: "",
+    playing: null,       // story id
+    confirmDelete: null
+  };
+  const saved = load();
+  if (saved) { state.profile = Object.assign({}, DEFAULT_PROFILE, saved.profile || {}); state.library = saved.library || []; }
+
+  // ---------- helpers ----------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  function toast(msg) {
+    const old = $(".toast"); if (old) old.remove();
+    const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+  }
+
+  // ---------- cast & voices ----------
+  const ROLE_STYLE = {
+    narrator: { label: "Narrator", color: "var(--sky-soft)", ink: "var(--sky)", pitch: 1.0, rate: 0.9, voiceSlot: 0, desc: "warm, unhurried" },
+    child:    { label: "",         color: "var(--warn-soft)", ink: "var(--accent-ink)", pitch: 1.55, rate: 1.0, voiceSlot: 1, desc: "small and bright" },
+    buddy:    { label: "",         color: "var(--leaf-soft)", ink: "var(--leaf)", pitch: 1.9, rate: 1.08, voiceSlot: 2, desc: "bouncy and silly" },
+    grownup:  { label: "",         color: "var(--rose-soft)", ink: "var(--rose)", pitch: 1.1, rate: 0.92, voiceSlot: 1, desc: "gentle and kind" },
+    guide:    { label: "",         color: "var(--surface-2)", ink: "var(--ink)", pitch: 0.75, rate: 0.86, voiceSlot: 3, desc: "deep and calm" }
+  };
+
+  // ---------- story templates (stand-ins for Claude API generation in v0.2) ----------
+  function ctx() {
+    const p = state.profile;
+    const favs = list(p.favorites); const ppl = list(p.people);
+    return { n: p.name || "Sam", b: p.buddy || "Biscuit", bk: p.buddyKind || "puppy", f1: favs[0] || "trucks", f2: favs[1] || "the moon", f3: favs[2] || "blueberries", g1: ppl[0] || "Mama", g2: ppl[1] || "Dada", g3: ppl[2] || ppl[0] || "Grandma" };
+  }
+  function topicOf(prompt) {
+    const t = prompt.toLowerCase();
+    if (/(doctor|check.?up|shot|vaccine|dentist|nurse)/.test(t)) return "doctor";
+    if (/(shar|turn|mine|friend|playdate|toy)/.test(t)) return "share";
+    if (/(hurt|boo|scrape|cut|bump|fell|fall|knee|bandage|heal)/.test(t)) return "hurt";
+    if (/(sibling|baby|brother|sister)/.test(t)) return "sibling";
+    return "new";
+  }
+
+  const T = {
+    social: {
+      doctor: c => ({ title: `${c.n} Visits the Doctor`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, guide: "Doctor Lee" }, lines: [
+        ["narrator", `Today ${c.n} is going to see the doctor. ${c.b} the ${c.bk} is coming too.`],
+        ["child", `Where are we going?`], ["narrator", `To the doctor's office. The doctor helps bodies stay strong and healthy.`],
+        ["narrator", `First, we wait in the waiting room. There are books, and chairs, and other families waiting too.`],
+        ["buddy", `I like waiting with you, ${c.n}. We can count the chairs! One, two, three!`],
+        ["narrator", `Then a nurse calls ${c.n}'s name. ${c.g1} holds ${c.n}'s hand. We walk to a little room.`],
+        ["guide", `Hello, ${c.n}. I'm Doctor Lee. I'm going to listen to your heart. It goes thump, thump, thump.`],
+        ["narrator", `The doctor looks in ${c.n}'s ears. The doctor looks in ${c.n}'s mouth. Say ahhh.`], ["child", `Ahhh!`],
+        ["narrator", `Sometimes the doctor gives a shot. A shot is a quick pinch. It can feel ouchy for a moment.`],
+        ["narrator", `If ${c.n} feels scared, that is okay. ${c.n} can squeeze ${c.g1}'s hand and take a big breath. In... and out.`],
+        ["buddy", `And I'll be right here. Big breath with me!`],
+        ["guide", `All done. You were so brave, ${c.n}. Your body is strong and healthy.`],
+        ["narrator", `Then it is time to go home. ${c.n} did it. ${c.n} went to the doctor. Hooray for ${c.n}!`]
+      ]}),
+      share: c => ({ title: `${c.n} Takes a Turn`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g1 }, lines: [
+        ["narrator", `${c.n} is playing with the red truck. Vroom, vroom! ${c.n} loves ${c.f1}.`],
+        ["narrator", `A friend comes over. The friend wants to play with the red truck too.`], ["child", `Mine!`],
+        ["narrator", `${c.n} feels a big feeling. It is hard to wait. That is okay. Lots of people feel that way.`],
+        ["grownup", `${c.n}, you can have one more turn, and then it is your friend's turn.`],
+        ["narrator", `${c.n} pushes the truck one more time. Vroom! Then ${c.n} gives the truck to the friend.`],
+        ["buddy", `Wow, ${c.n}! You took turns! That was kind.`],
+        ["narrator", `While ${c.n} waits, ${c.n} can play with the blocks. Stack, stack, stack. Crash!`],
+        ["narrator", `Then the friend says, here you go. Now it is ${c.n}'s turn again.`], ["child", `My turn!`],
+        ["grownup", `You waited so well. Taking turns means everybody gets to play.`],
+        ["narrator", `My turn, your turn, my turn again. ${c.n} knows how to take turns.`]
+      ]}),
+      hurt: c => ({ title: `${c.n}'s Boo-Boo Gets Better`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g1 }, lines: [
+        ["narrator", `${c.n} was running and fell down. Bump! ${c.n}'s knee got a boo-boo.`], ["child", `Ouch!`],
+        ["narrator", `It hurt, and ${c.n} cried. Crying is okay when something hurts.`],
+        ["grownup", `I've got you, ${c.n}. Let's wash it and put on a bandage.`],
+        ["narrator", `The bandage covers the boo-boo, like a little blanket.`],
+        ["buddy", `Your knee is having a rest, ${c.n}. Shh, knee. Rest now.`],
+        ["narrator", `Inside, ${c.n}'s body is busy. It is fixing the boo-boo, a tiny bit every day.`],
+        ["narrator", `One day it feels sore. The next day it feels a little better. Then a little better again.`],
+        ["child", `My knee is getting better!`],
+        ["narrator", `Soon the bandage comes off. ${c.n}'s knee is strong. ${c.n} can run and jump again.`],
+        ["grownup", `Bodies are amazing. Yours knew just what to do.`]
+      ]}),
+      sibling: c => ({ title: `${c.n} Is a Big Kid`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g1 }, lines: [
+        ["narrator", `Something new is happening in ${c.n}'s family. A new baby is coming.`],
+        ["narrator", `Babies are very small. They sleep a lot, and they cry when they need something.`],
+        ["child", `Will you still play with me?`], ["grownup", `Yes, ${c.n}. I will always love you and play with you.`],
+        ["narrator", `${c.n} can help. ${c.n} can bring a diaper, or sing a song, or give a gentle pat.`],
+        ["buddy", `Gentle hands, ${c.n}. Soft like a feather.`],
+        ["narrator", `Sometimes ${c.n} might feel happy, and sometimes ${c.n} might feel grumpy. All feelings are okay.`],
+        ["grownup", `There is enough love for everyone in our family.`],
+        ["narrator", `${c.n} is a big kid now. And the baby is lucky to have ${c.n}.`]
+      ]}),
+      new: c => ({ title: `${c.n} Tries Something New`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g1 }, lines: [
+        ["narrator", `Today, ${c.n} is going to try something new.`],
+        ["narrator", `New things can feel exciting. New things can feel a little bit scary too.`],
+        ["child", `I feel wiggly inside.`], ["grownup", `That's okay, ${c.n}. I'll be right with you.`],
+        ["narrator", `First, we will get ready. Then, we will go together. Then, we will see what happens.`],
+        ["buddy", `I'm coming too! We can be brave together.`],
+        ["narrator", `${c.n} takes a big breath. In... and out. ${c.n} holds ${c.g1}'s hand.`],
+        ["narrator", `And ${c.n} tries it. Step by step. Little by little.`], ["child", `I did it!`],
+        ["grownup", `You did it, ${c.n}. I'm so proud of you.`]
+      ]})
+    },
+    adventure: [
+      c => ({ title: `${c.n} and the Moon Picnic`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, guide: "Mister Owl" }, lines: [
+        ["narrator", `One evening, ${c.n} looked out the window and saw ${c.f2}, big and round and glowing.`],
+        ["buddy", `${c.n}! Let's have a picnic up there!`], ["child", `Yes! Let's go!`],
+        ["narrator", `${c.n} packed a basket with ${c.f3}. ${c.b} packed a ball. Bounce, bounce!`],
+        ["narrator", `They climbed into a big red truck. Beep beep! The truck rolled up, up, up a road made of stars.`],
+        ["guide", `Hoo, hoo. Where are you going, little ones?`], ["child", `To ${c.f2}! For a picnic!`],
+        ["guide", `Then follow the shiny stars. Hoo, hoo.`],
+        ["narrator", `They followed the stars, one, two, three, all the way to ${c.f2}.`],
+        ["narrator", `${c.f2} was soft and quiet. They ate ${c.f3}. Yum, yum. They rolled the ball. Bounce, bounce.`],
+        ["buddy", `This is the best picnic ever!`],
+        ["narrator", `Then ${c.n} gave a big yawn. Time to go home. Down, down, down the star road they rolled.`],
+        ["narrator", `Back in bed, ${c.n} waved goodnight to ${c.f2}. And ${c.f2} winked back.`]
+      ]}),
+      c => ({ title: `The Big Truck Parade`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g2 }, lines: [
+        ["narrator", `Today is the day of the big truck parade, and ${c.n} gets to drive the very first truck!`],
+        ["child", `Honk honk! Here I come!`],
+        ["narrator", `Behind ${c.n} is a dump truck. Behind that, a fire truck. Behind that, an ice cream truck!`],
+        ["buddy", `Can I ride too? I'll sit right here and wag my tail!`],
+        ["narrator", `The parade goes up the hill. Rumble, rumble. And down the hill. Wheee!`],
+        ["grownup", `Look, ${c.n}! Everyone is waving at you!`], ["child", `Hi everybody!`],
+        ["narrator", `Oh no! A big puddle! Can the trucks get through?`],
+        ["narrator", `${c.n} drives slowly, slowly. Splash! Everyone made it.`],
+        ["narrator", `At the end, the ice cream truck plays a song, and everyone shares a treat.`],
+        ["buddy", `Best parade ever, ${c.n}!`]
+      ]})
+    ],
+    bedtime: [
+      c => ({ title: `Goodnight, Everything`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, grownup: c.g1 }, lines: [
+        ["narrator", `The sky is getting dark. It is time for ${c.n} to rest.`],
+        ["narrator", `Goodnight, ${c.f1}. You worked so hard today. Time to park and rest.`],
+        ["narrator", `Goodnight, ${c.f2}, glowing in the window. Thank you for the soft light.`],
+        ["buddy", `Goodnight, ${c.n}. I'm curling up right here. Snuggle, snuggle.`],
+        ["narrator", `Goodnight, ${c.g1}. Goodnight, ${c.g2}. Goodnight, ${c.g3}.`],
+        ["grownup", `I love you, ${c.n}. I'll see you in the morning.`],
+        ["narrator", `${c.n}'s toes are sleepy. ${c.n}'s knees are sleepy. ${c.n}'s tummy is sleepy.`],
+        ["narrator", `Breathe in, slow and soft. Breathe out, slow and soft.`],
+        ["child", `Goodnight.`], ["narrator", `Goodnight, ${c.n}. Sleep tight.`]
+      ]}),
+      c => ({ title: `The Sleepy Little Boat`, cast: { narrator: "Narrator", child: c.n, buddy: c.b, guide: "The Sea" }, lines: [
+        ["narrator", `${c.n} is in a little boat, rocking gently on the water. Rock, rock. Rock, rock.`],
+        ["guide", `Shhh... shhh... I am the sea. I will rock you slowly.`],
+        ["narrator", `${c.b} is in the boat too, yawning a big yawn.`], ["buddy", `So... sleepy...`],
+        ["narrator", `Above, the stars come out, one by one. One star. Two stars. Three stars.`],
+        ["narrator", `The water is calm. The air is cool. The blanket is warm.`],
+        ["guide", `Shhh... shhh... rest now, little one.`],
+        ["narrator", `The boat floats home, slow and soft, all the way to ${c.n}'s cozy bed.`],
+        ["child", `Night night.`], ["narrator", `Night night, ${c.n}. Rock, rock. Sleep now.`]
+      ]})
+    ]
+  };
+
+  function generate(mode, prompt, variant) {
+    const c = ctx();
+    let s;
+    if (mode === "social") s = T.social[topicOf(prompt)](c);
+    else { const arr = T[mode]; s = arr[variant % arr.length](c); }
+    if (mode === "social" && variant % 2 === 1) {
+      // A light variation so "Regenerate" visibly changes something
+      s.lines.splice(1, 0, ["narrator", `This is a story about ${c.n}, and about being brave in small ways.`]);
+    }
+    return { id: uid(), mode, prompt, title: s.title, cast: s.cast, lines: s.lines.map(([role, text]) => ({ role, text, edited: false })), status: "draft", favorite: false, created: Date.now() };
+  }
+
+  // Seed library with one example
+  if (!state.library.length) {
+    const ex = generate("bedtime", "", 0); ex.status = "approved"; ex.example = true; ex.prompt = "A calm goodnight story"; state.library.push(ex);
+  }
+
+  // ---------- speech (in-browser stand-in for the TTS module) ----------
+  const synth = window.speechSynthesis;
+  let voices = [];
+  function pickVoices() {
+    if (!synth) return;
+    const all = synth.getVoices();
+    const en = all.filter(v => /^en/i.test(v.lang));
+    voices = en.length ? en : all;
+  }
+  if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
+
+  let playIdx = 0, playToken = 0;
+  function speakFrom(story, i) {
+    if (!synth) { toast("This browser can't read aloud. Try Chrome or Safari."); return; }
+    synth.cancel();
+    const token = ++playToken;
+    playIdx = i;
+    const step = () => {
+      if (token !== playToken) return;
+      if (playIdx >= story.lines.length) { state.playing = null; playIdx = 0; render(); return; }
+      const ln = story.lines[playIdx];
+      const st = ROLE_STYLE[ln.role] || ROLE_STYLE.narrator;
+      const u = new SpeechSynthesisUtterance(ln.text);
+      if (voices.length) u.voice = voices[st.voiceSlot % voices.length];
+      u.pitch = st.pitch; u.rate = st.rate;
+      u.onend = () => { if (token !== playToken) return; playIdx++; updatePlayer(story); step(); };
+      u.onerror = () => { if (token !== playToken) return; playIdx++; step(); };
+      updatePlayer(story);
+      synth.speak(u);
+    };
+    step();
+  }
+  function stopSpeech() { playToken++; if (synth) synth.cancel(); }
+
+  // ---------- views ----------
+  function speakerName(story, role) { return (story.cast && story.cast[role]) || ROLE_STYLE[role].label || role; }
+  function dot(story, role) {
+    const st = ROLE_STYLE[role] || ROLE_STYLE.narrator; const nm = speakerName(story, role);
+    return `<span class="dot" style="background:${st.color};color:${st.ink}" aria-hidden="true">${esc(nm.charAt(0))}</span>`;
+  }
+  function castHTML(story) {
+    return `<div class="cast">${Object.keys(story.cast).map(r => `<span class="who">${dot(story, r)}<span><b>${esc(story.cast[r])}</b> · ${esc((ROLE_STYLE[r] || {}).desc || "")}</span></span>`).join("")}</div>`;
+  }
+  const MODE_INFO = { social: ["Social story", "New moments & milestones"], adventure: ["Adventure", "Silly, starring them"], bedtime: ["Bedtime", "Slow & sleepy"] };
+  const EXAMPLES = { social: [`${"{n}"} is nervous about the doctor tomorrow`, `${"{n}"} needs to practice taking turns`, `${"{n}"} has a boo-boo on their knee`], adventure: [`A picnic on the moon`, `A big truck parade`], bedtime: [`A calm goodnight story`, `Rocking to sleep in a little boat`] };
+
+  function viewCreate() {
+    if (state.loading) {
+      return `<div class="card loading"><div class="moon" aria-hidden="true"></div><h2>Writing ${esc(state.profile.name)}'s story…</h2><p class="sub">In the prototype this is a sample story. In v0.2, Claude writes it from your prompt.</p></div>`;
+    }
+    const n = state.profile.name || "your child";
+    const ex = EXAMPLES[state.mode].map(e => e.replace("{n}", n));
+    return `
+      <div><h1>New story for ${esc(n)}</h1><p class="sub">Tell us what's happening. You'll read it before anyone hears it.</p></div>
+      <div class="card">
+        <h2>What kind of story?</h2>
+        <div class="modes" role="group" aria-label="Story type">
+          ${Object.keys(MODE_INFO).map(m => `<button class="mode" data-mode="${m}" aria-pressed="${state.mode === m}"><b>${MODE_INFO[m][0]}</b><span>${MODE_INFO[m][1]}</span></button>`).join("")}
+        </div>
+        <label class="field" for="prompt">What's the story about?
+          <span class="hint">A sentence is plenty. Social stories work best for a real moment this week.</span>
+          <textarea id="prompt" placeholder="e.g. ${esc(ex[0])}">${esc(state.prompt)}</textarea>
+        </label>
+        <div class="chips" aria-label="Try an example">${ex.map(e => `<button class="chip" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+        <p class="note">Length: about 3–5 minutes when read aloud. Sample stories in this prototype are shorter.</p>
+        <button class="btn btn-primary" id="write">Write the story</button>
+      </div>`;
+  }
+
+  function viewReview() {
+    const s = state.draft;
+    const edits = s.lines.filter(l => l.edited).length;
+    return `
+      <div><span class="status draft">Draft · not playable yet</span></div>
+      <div><h1>${esc(s.title)}</h1><p class="sub">${esc(MODE_INFO[s.mode][0])}${s.prompt ? ` · “${esc(s.prompt)}”` : ""}</p></div>
+      <div class="gate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span>Read it through. Tap any line to change the words. No audio is made until you approve.</span></div>
+      <div class="card"><h3>Voice cast</h3>${castHTML(s)}</div>
+      <div class="card">
+        <div class="script">
+          ${s.lines.map((l, i) => `
+            <div class="line${l.edited ? " edited" : ""}">${dot(s, l.role)}
+              <div class="body"><span class="spk">${esc(speakerName(s, l.role))}</span>
+              <textarea rows="1" data-line="${i}" aria-label="Line ${i + 1}, ${esc(speakerName(s, l.role))}">${esc(l.text)}</textarea></div>
+            </div>`).join("")}
+        </div>
+        ${edits ? `<p class="note">${edits} line${edits > 1 ? "s" : ""} edited by you.</p>` : ""}
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" id="regen">Try another version</button>
+        <button class="btn btn-leaf" id="approve">Approve &amp; make audio</button>
+      </div>
+      <button class="btn btn-ghost" id="discard">Discard draft</button>`;
+  }
+
+  function viewPlayer() {
+    const s = state.library.find(x => x.id === state.playing);
+    if (!s) { state.playing = null; return viewLibrary(); }
+    const isPlaying = playToken && synth && (synth.speaking || synth.pending);
+    const ln = s.lines[Math.min(playIdx, s.lines.length - 1)];
+    return `
+      <button class="btn btn-ghost" id="back" style="align-self:flex-start">← Library</button>
+      <div class="card player">
+        <span class="status approved">Approved by you</span>
+        <h1>${esc(s.title)}</h1>
+        ${castHTML(s)}
+        <div class="now" id="now"><span>${dot(s, ln.role)}&nbsp; ${esc(ln.text)}</span></div>
+        <div class="progress" aria-hidden="true"><div id="bar" style="width:${(playIdx / s.lines.length) * 100}%"></div></div>
+        <button class="bigplay" id="toggle" aria-label="${isPlaying ? "Pause" : "Play"}">
+          ${isPlaying
+            ? '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+            : '<svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>'}
+        </button>
+        <button class="btn btn-ghost" id="restart">Start from the beginning</button>
+        <p class="note">Voices here are your device's built-in voices. Production uses server-side voices saved for offline replays.</p>
+      </div>`;
+  }
+  function updatePlayer(s) {
+    const now = $("#now"), bar = $("#bar");
+    if (!now || state.tab !== "library" || state.playing !== s.id) return;
+    const ln = s.lines[Math.min(playIdx, s.lines.length - 1)];
+    now.innerHTML = `<span>${dot(s, ln.role)}&nbsp; ${esc(ln.text)}</span>`;
+    if (bar) bar.style.width = (Math.min(playIdx, s.lines.length) / s.lines.length) * 100 + "%";
+  }
+
+  function viewLibrary() {
+    if (state.playing) return viewPlayer();
+    const items = state.library.slice().sort((a, b) => (b.favorite - a.favorite) || (b.created - a.created));
+    const art = { social: ["var(--rose-soft)", "var(--rose)", "S"], adventure: ["var(--warn-soft)", "var(--accent-ink)", "A"], bedtime: ["var(--sky-soft)", "var(--sky)", "B"] };
+    return `
+      <div><h1>${esc(state.profile.name || "Your")}'s library</h1><p class="sub">Only approved stories live here. Favorites float to the top.</p></div>
+      ${items.length ? items.map(s => `
+        <div class="card">
+          <div class="lib-item">
+            <div class="art" style="background:${art[s.mode][0]};color:${art[s.mode][1]}" aria-hidden="true">${art[s.mode][2]}</div>
+            <div class="meta">${s.example ? '<span class="example">Example</span>' : ""}<h3>${esc(s.title)}</h3><p>${esc(MODE_INFO[s.mode][0])} · ${s.lines.length} lines</p></div>
+            <div class="lib-actions">
+              <button class="iconbtn" data-fav="${s.id}" aria-pressed="${!!s.favorite}" aria-label="Favorite"><svg width="20" height="20" viewBox="0 0 24 24" fill="${s.favorite ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+              <button class="iconbtn" data-play="${s.id}" aria-label="Play ${esc(s.title)}" style="background:var(--accent);border-color:var(--accent);color:var(--accent-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></button>
+            </div>
+          </div>
+          ${state.confirmDelete === s.id
+            ? `<div class="confirm"><span>Remove this story?</span><span class="row"><button class="btn btn-ghost" data-cancel>Keep</button><button class="btn btn-danger" data-del="${s.id}">Remove</button></span></div>`
+            : `<button class="note" data-askdel="${s.id}" style="align-self:flex-start;text-decoration:underline">Remove</button>`}
+        </div>`).join("")
+        : `<div class="card empty"><h2>No stories yet</h2><p>Approve a story and it shows up here for replays.</p></div>`}
+      <button class="btn btn-primary" data-goto="create">Make a new story</button>`;
+  }
+
+  function viewProfile() {
+    const p = state.profile;
+    return `
+      <div><h1>About your child</h1><p class="sub">Stories use these details. Kept on this device only.</p></div>
+      <form class="card" id="profileForm">
+        <label class="field" for="pf-name">First name<input type="text" id="pf-name" value="${esc(p.name)}" autocomplete="off"></label>
+        <label class="field" for="pf-age">Age<input type="number" id="pf-age" min="1" max="6" value="${esc(p.age)}"></label>
+        <label class="field" for="pf-buddy">Story buddy's name<span class="hint">A pet or favorite stuffed animal who joins every story.</span><input type="text" id="pf-buddy" value="${esc(p.buddy)}"></label>
+        <label class="field" for="pf-kind">What kind of buddy?<input type="text" id="pf-kind" value="${esc(p.buddyKind)}"></label>
+        <label class="field" for="pf-favs">Favorite things<span class="hint">Separate with commas.</span><input type="text" id="pf-favs" value="${esc(p.favorites)}"></label>
+        <label class="field" for="pf-people">Important people<span class="hint">Separate with commas. The first one appears most.</span><input type="text" id="pf-people" value="${esc(p.people)}"></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+      <div class="card"><h3>What we never ask for</h3><p class="sub">Photos, recordings of your child, last names, school or location. Only what makes the story personal.</p></div>`;
+  }
+
+  function render() {
+    const v = $("#view");
+    if (state.tab === "create") v.innerHTML = state.draft ? viewReview() : viewCreate();
+    else if (state.tab === "library") v.innerHTML = viewLibrary();
+    else v.innerHTML = viewProfile();
+    document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === state.tab ? "page" : "false"));
+    document.querySelectorAll(".line textarea").forEach(autosize);
+  }
+  function autosize(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
+  // ---------- events ----------
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.tab) { if (t.dataset.tab !== "library") { stopSpeech(); state.playing = null; } state.tab = t.dataset.tab; state.confirmDelete = null; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.goto) { state.tab = t.dataset.goto; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.mode) { state.mode = t.dataset.mode; state.prompt = ($("#prompt") || {}).value || state.prompt; render(); return; }
+    if (t.dataset.example) { state.prompt = t.dataset.example; render(); return; }
+    if (t.id === "write") {
+      state.prompt = $("#prompt").value.trim();
+      if (state.mode === "social" && !state.prompt) { toast("Add a sentence about what's happening"); $("#prompt").focus(); return; }
+      state.loading = true; state.variant = 0; render();
+      setTimeout(() => { state.loading = false; state.draft = generate(state.mode, state.prompt, 0); render(); window.scrollTo(0, 0); }, 1400);
+      return;
+    }
+    if (t.id === "regen") {
+      state.variant++; state.loading = true; const d = state.draft; state.draft = null; render();
+      setTimeout(() => { state.loading = false; state.draft = generate(d.mode, d.prompt, state.variant); render(); window.scrollTo(0, 0); toast("Here's another version"); }, 1100);
+      return;
+    }
+    if (t.id === "discard") { state.draft = null; render(); toast("Draft discarded"); return; }
+    if (t.id === "approve") {
+      const s = state.draft; s.status = "approved"; s.approved = Date.now();
+      state.library.push(s); state.draft = null; state.prompt = ""; save();
+      state.tab = "library"; state.playing = s.id; playIdx = 0; render(); window.scrollTo(0, 0);
+      toast("Approved. Audio is ready."); return;
+    }
+    if (t.dataset.play) { state.playing = t.dataset.play; playIdx = 0; render(); window.scrollTo(0, 0); return; }
+    if (t.id === "back") { stopSpeech(); state.playing = null; playIdx = 0; render(); return; }
+    if (t.id === "toggle") {
+      const s = state.library.find(x => x.id === state.playing);
+      if (synth && (synth.speaking || synth.pending)) { stopSpeech(); render(); }
+      else { speakFrom(s, playIdx >= s.lines.length ? 0 : playIdx); render(); }
+      return;
+    }
+    if (t.id === "restart") { const s = state.library.find(x => x.id === state.playing); speakFrom(s, 0); render(); return; }
+    if (t.dataset.fav) { const s = state.library.find(x => x.id === t.dataset.fav); s.favorite = !s.favorite; save(); render(); return; }
+    if (t.dataset.askdel) { state.confirmDelete = t.dataset.askdel; render(); return; }
+    if (t.hasAttribute("data-cancel")) { state.confirmDelete = null; render(); return; }
+    if (t.dataset.del) { state.library = state.library.filter(x => x.id !== t.dataset.del); state.confirmDelete = null; save(); render(); toast("Story removed"); return; }
+  });
+  document.addEventListener("input", e => {
+    const t = e.target;
+    if (t.id === "prompt") state.prompt = t.value;
+    if (t.dataset && t.dataset.line != null && state.draft) {
+      const l = state.draft.lines[+t.dataset.line]; l.text = t.value; l.edited = true;
+      t.closest(".line").classList.add("edited"); autosize(t);
+    }
+  });
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "profileForm") return;
+    e.preventDefault();
+    const name = $("#pf-name").value.trim();
+    if (!name) { toast("Add a first name so stories can use it"); $("#pf-name").focus(); return; }
+    state.profile = { name, age: +$("#pf-age").value || 2, buddy: $("#pf-buddy").value.trim() || "Biscuit", buddyKind: $("#pf-kind").value.trim() || "puppy", favorites: $("#pf-favs").value, people: $("#pf-people").value };
+    save(); toast("Saved"); state.tab = "create"; render();
+  });
+
+  render();
+})();
+</script>

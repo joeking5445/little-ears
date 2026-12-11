@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+.wrangler/
+dist/
+
+# Secrets: never commit these
+.env
+.env.*
+.dev.vars
+
+# OS clutter
+.DS_Store
