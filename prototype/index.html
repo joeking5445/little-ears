@@ -125,6 +125,17 @@ nav.tabs button { padding: 10px 4px 12px; display: flex; flex-direction: column;
 nav.tabs button[aria-current="page"] { color: var(--sky); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; z-index: 7; max-width: calc(100% - 32px); text-align: center; }
 .note { font-size: .82rem; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg button { border: 1.5px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 10px 4px; font-weight: 700; min-height: 48px; font-size: .9rem; }
+.seg button[aria-pressed="true"] { border-color: var(--sky); background: var(--sky-soft); color: var(--sky); }
+.castrow { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-2); min-width: 0; }
+.castrow .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.castrow .two > * { min-width: 0; }
+.voicechips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.vchip { border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: .85rem; background: var(--surface); min-height: 36px; }
+.vchip[aria-pressed="true"] { border-color: var(--leaf); background: var(--leaf-soft); color: var(--leaf); font-weight: 700; }
+.linkbtn { text-decoration: underline; color: var(--sky); font-weight: 700; padding: 8px 0; align-self: flex-start; min-height: 44px; }
+textarea.big { min-height: 220px; }
 .confirm { background: var(--rose-soft); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .9rem; }
 </style>
 
@@ -134,7 +145,7 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="var(--sky-soft)"/><path d="M12 22c-2.5-1.5-3.5-4-3.5-6.5a8.5 8.5 0 0 1 17 0c0 3-1.5 4.5-3 5.5-1.6 1-2 2-2 3.5a3 3 0 0 1-5.5 1.5" fill="none" stroke="var(--sky)" stroke-width="2.4" stroke-linecap="round"/><path d="M13.5 15.5a3.5 3.5 0 0 1 7 0c0 1.6-1.4 2.2-2.2 3" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/></svg>
       Little Ears
     </div>
-    <span class="proto-tag">Prototype v0.1</span>
+    <span class="proto-tag">Prototype v0.15</span>
   </header>
 
   <main id="view" aria-live="polite"></main>
@@ -155,9 +166,19 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
   // ---------- storage (per-viewer convenience only) ----------
   const KEY = "little-ears-v01";
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ profile: state.profile, library: state.library })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ profile: state.profile, library: state.library, cast: state.cast, castCount: state.castCount })); } catch (e) {} }
 
   const DEFAULT_PROFILE = { name: "Sam", age: 2, buddy: "Biscuit", buddyKind: "puppy", favorites: "trucks, the moon, blueberries", people: "Mama, Dada, Grandma" };
+
+  // Voice presets a parent can give each character. Pitch and rate stand in for real voices until v0.3.
+  const VOICES = {
+    bright: { label: "Bright", pitch: 1.6, rate: 1.0, desc: "small and bright" },
+    bouncy: { label: "Bouncy", pitch: 1.9, rate: 1.08, desc: "bouncy and silly" },
+    deep:   { label: "Deep",   pitch: 0.75, rate: 0.86, desc: "deep and calm" },
+    gentle: { label: "Gentle", pitch: 1.1, rate: 0.92, desc: "gentle and kind" }
+  };
+  const SLOT_ROLES = ["buddy", "guide", "friend"];
+  const DEFAULT_VOICE = ["bouncy", "deep", "bright"];
 
   const state = {
     tab: "create",
@@ -168,10 +189,25 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
     mode: "social",
     prompt: "",
     playing: null,       // story id
-    confirmDelete: null
+    confirmDelete: null,
+    castCount: 1,        // characters besides the narrator (1 to 3)
+    cast: [
+      { name: DEFAULT_PROFILE.buddy, kind: DEFAULT_PROFILE.buddyKind, voice: "bouncy" },
+      { name: "Rumble", kind: "truck", voice: "deep" },
+      { name: "Pip", kind: "bunny", voice: "bright" }
+    ],
+    pasteMode: false,
+    pasteText: ""
   };
   const saved = load();
-  if (saved) { state.profile = Object.assign({}, DEFAULT_PROFILE, saved.profile || {}); state.library = saved.library || []; }
+  if (saved) {
+    state.profile = Object.assign({}, DEFAULT_PROFILE, saved.profile || {});
+    state.library = saved.library || [];
+    if (Array.isArray(saved.cast) && saved.cast.length === 3) state.cast = saved.cast;
+    if ([1, 2, 3].indexOf(saved.castCount) > -1) state.castCount = saved.castCount;
+  } else {
+    state.cast[0] = { name: state.profile.buddy, kind: state.profile.buddyKind, voice: "bouncy" };
+  }
 
   // ---------- helpers ----------
   const $ = (s, r) => (r || document).querySelector(s);
@@ -190,14 +226,22 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
     child:    { label: "",         color: "var(--warn-soft)", ink: "var(--accent-ink)", pitch: 1.55, rate: 1.0, voiceSlot: 1, desc: "small and bright" },
     buddy:    { label: "",         color: "var(--leaf-soft)", ink: "var(--leaf)", pitch: 1.9, rate: 1.08, voiceSlot: 2, desc: "bouncy and silly" },
     grownup:  { label: "",         color: "var(--rose-soft)", ink: "var(--rose)", pitch: 1.1, rate: 0.92, voiceSlot: 1, desc: "gentle and kind" },
-    guide:    { label: "",         color: "var(--surface-2)", ink: "var(--ink)", pitch: 0.75, rate: 0.86, voiceSlot: 3, desc: "deep and calm" }
+    guide:    { label: "",         color: "var(--surface-2)", ink: "var(--ink)", pitch: 0.75, rate: 0.86, voiceSlot: 3, desc: "deep and calm" },
+    friend:   { label: "",         color: "var(--rose-soft)", ink: "var(--rose)", pitch: 1.6, rate: 1.0, voiceSlot: 4, desc: "small and bright" }
   };
+  // A story can carry its own voice choices (set by the parent); fall back to the role's default.
+  function styleFor(story, role) {
+    const base = ROLE_STYLE[role] || ROLE_STYLE.narrator;
+    const v = story && story.voices && VOICES[story.voices[role]];
+    return v ? Object.assign({}, base, { pitch: v.pitch, rate: v.rate, desc: v.desc }) : base;
+  }
 
   // ---------- story templates (stand-ins for Claude API generation in v0.2) ----------
   function ctx() {
     const p = state.profile;
     const favs = list(p.favorites); const ppl = list(p.people);
-    return { n: p.name || "Sam", b: p.buddy || "Biscuit", bk: p.buddyKind || "puppy", f1: favs[0] || "trucks", f2: favs[1] || "the moon", f3: favs[2] || "blueberries", g1: ppl[0] || "Mama", g2: ppl[1] || "Dada", g3: ppl[2] || ppl[0] || "Grandma" };
+    const first = state.cast[0] || {};
+    return { n: p.name || "Sam", b: first.name || p.buddy || "Biscuit", bk: first.kind || p.buddyKind || "puppy", f1: favs[0] || "trucks", f2: favs[1] || "the moon", f3: favs[2] || "blueberries", g1: ppl[0] || "Mama", g2: ppl[1] || "Dada", g3: ppl[2] || ppl[0] || "Grandma" };
   }
   function topicOf(prompt) {
     const t = prompt.toLowerCase();
@@ -287,7 +331,7 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
         ["narrator", `Today is the day of the big truck parade, and ${c.n} gets to drive the very first truck!`],
         ["child", `Honk honk! Here I come!`],
         ["narrator", `Behind ${c.n} is a dump truck. Behind that, a fire truck. Behind that, an ice cream truck!`],
-        ["buddy", `Can I ride too? I'll sit right here and wag my tail!`],
+        ["buddy", `Can I ride too? I'll ride right along with you!`],
         ["narrator", `The parade goes up the hill. Rumble, rumble. And down the hill. Wheee!`],
         ["grownup", `Look, ${c.n}! Everyone is waving at you!`], ["child", `Hi everybody!`],
         ["narrator", `Oh no! A big puddle! Can the trucks get through?`],
@@ -321,6 +365,58 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
     ]
   };
 
+  // Fit the parent's chosen characters into a sample story. Sample stories are fixed, so characters are
+  // renamed into existing roles, or added with a short hello and a cheer. v0.2 writes stories around the cast.
+  function applyCast(s, c) {
+    const chosen = state.cast.slice(0, state.castCount);
+    const lines = s.lines.slice();
+    const cast = Object.assign({}, s.cast);
+    const voices = {};
+    chosen.forEach((ch, i) => {
+      const role = SLOT_ROLES[i];
+      const name = (ch.name || "").trim() || "Friend " + (i + 1);
+      const kind = (ch.kind || "").trim();
+      const old = cast[role];
+      if (lines.some(l => l[0] === role)) {
+        lines.forEach(l => { if (l[0] === role && old) l[1] = l[1].split(old).join(name); });
+      } else {
+        lines.splice(Math.min(2, lines.length - 1), 0, [role, `Hi, ${c.n}! I'm ${name}${kind ? " the " + kind : ""}. I'm in this story too!`]);
+        lines.splice(lines.length - 1, 0, [role, `Hooray, ${c.n}! That was a good story. I liked it!`]);
+      }
+      cast[role] = name;
+      voices[role] = ch.voice || DEFAULT_VOICE[i];
+    });
+    s.lines = lines; s.cast = cast; s.voices = voices;
+  }
+
+  function parsePaste(text) {
+    const rows = text.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 120);
+    let title = "My story";
+    if (rows.length) {
+      const m = /^(?:#\s*|title:\s*)(.+)$/i.exec(rows[0]);
+      if (m) { title = m[1].trim().slice(0, 80); rows.shift(); }
+    }
+    const byName = { narrator: "narrator" };
+    byName[(state.profile.name || "").toLowerCase()] = "child";
+    state.cast.slice(0, state.castCount).forEach((ch, i) => { if (ch.name) byName[ch.name.trim().toLowerCase()] = SLOT_ROLES[i]; });
+    const cast = { narrator: "Narrator" };
+    const voices = {};
+    const lines = rows.map(r => {
+      const m = /^([^:]{1,30}):\s*(.+)$/.exec(r);
+      const role = m && byName[m[1].trim().toLowerCase()];
+      return role ? { role, text: m[2].slice(0, 600), edited: false } : { role: "narrator", text: r.slice(0, 600), edited: false };
+    });
+    lines.forEach(l => {
+      if (l.role === "child") cast.child = state.profile.name;
+      else if (l.role !== "narrator") {
+        const i = SLOT_ROLES.indexOf(l.role);
+        cast[l.role] = state.cast[i].name;
+        voices[l.role] = state.cast[i].voice || DEFAULT_VOICE[i];
+      }
+    });
+    return { id: uid(), mode: state.mode, prompt: "Pasted story", pasted: true, title, cast, voices, lines, status: "draft", favorite: false, created: Date.now() };
+  }
+
   function generate(mode, prompt, variant) {
     const c = ctx();
     let s;
@@ -330,7 +426,8 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
       // A light variation so "Regenerate" visibly changes something
       s.lines.splice(1, 0, ["narrator", `This is a story about ${c.n}, and about being brave in small ways.`]);
     }
-    return { id: uid(), mode, prompt, title: s.title, cast: s.cast, lines: s.lines.map(([role, text]) => ({ role, text, edited: false })), status: "draft", favorite: false, created: Date.now() };
+    applyCast(s, c);
+    return { id: uid(), mode, prompt, title: s.title, cast: s.cast, voices: s.voices || {}, lines: s.lines.map(([role, text]) => ({ role, text, edited: false })), status: "draft", favorite: false, created: Date.now() };
   }
 
   // Seed library with one example
@@ -359,7 +456,7 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
       if (token !== playToken) return;
       if (playIdx >= story.lines.length) { state.playing = null; playIdx = 0; render(); return; }
       const ln = story.lines[playIdx];
-      const st = ROLE_STYLE[ln.role] || ROLE_STYLE.narrator;
+      const st = styleFor(story, ln.role);
       const u = new SpeechSynthesisUtterance(ln.text);
       if (voices.length) u.voice = voices[st.voiceSlot % voices.length];
       u.pitch = st.pitch; u.rate = st.rate;
@@ -379,12 +476,51 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
     return `<span class="dot" style="background:${st.color};color:${st.ink}" aria-hidden="true">${esc(nm.charAt(0))}</span>`;
   }
   function castHTML(story) {
-    return `<div class="cast">${Object.keys(story.cast).map(r => `<span class="who">${dot(story, r)}<span><b>${esc(story.cast[r])}</b> · ${esc((ROLE_STYLE[r] || {}).desc || "")}</span></span>`).join("")}</div>`;
+    return `<div class="cast">${Object.keys(story.cast).map(r => `<span class="who">${dot(story, r)}<span><b>${esc(story.cast[r])}</b> · ${esc(styleFor(story, r).desc || "")}</span></span>`).join("")}</div>`;
   }
   const MODE_INFO = { social: ["Social story", "New moments & milestones"], adventure: ["Adventure", "Silly, starring them"], bedtime: ["Bedtime", "Slow & sleepy"] };
   const EXAMPLES = { social: [`${"{n}"} is nervous about the doctor tomorrow`, `${"{n}"} needs to practice taking turns`, `${"{n}"} has a boo-boo on their knee`], adventure: [`A picnic on the moon`, `A big truck parade`], bedtime: [`A calm goodnight story`, `Rocking to sleep in a little boat`] };
 
+  function castPicker() {
+    const n = state.profile.name || "your child";
+    const ideas = [["Biscuit", "puppy"], ["Rumble", "truck"], ["Pip", "bunny"], ["Roary", "dinosaur"], ["Honk", "goose"]];
+    const rows = state.cast.slice(0, state.castCount).map((ch, i) => `
+      <div class="castrow">
+        <b>Character ${i + 1}</b>
+        <div class="two">
+          <label class="field" for="cn-${i}">Name<input type="text" id="cn-${i}" data-cname="${i}" value="${esc(ch.name)}" autocomplete="off"></label>
+          <label class="field" for="ck-${i}">What are they?<input type="text" id="ck-${i}" data-ckind="${i}" value="${esc(ch.kind)}" placeholder="truck, puppy, bear" autocomplete="off"></label>
+        </div>
+        <div class="chips" aria-label="Ideas for character ${i + 1}">${ideas.map(([a, b]) => `<button class="chip" data-idea="${i}|${esc(a)}|${esc(b)}">${esc(a)} the ${esc(b)}</button>`).join("")}</div>
+        <div><span class="note">Voice</span>
+          <div class="voicechips" role="group" aria-label="Voice for character ${i + 1}">${Object.keys(VOICES).map(k => `<button class="vchip" data-cvoice="${i}|${k}" aria-pressed="${ch.voice === k}">${VOICES[k].label}</button>`).join("")}</div>
+        </div>
+      </div>`).join("");
+    return `
+      <div class="card">
+        <h2>Who's in the story?</h2>
+        <p class="sub">Ask ${esc(n)} who should come along, then type the answer. The narrator is always there.</p>
+        <div class="seg" role="group" aria-label="Number of characters">${[1, 2, 3].map(k => `<button data-ccount="${k}" aria-pressed="${state.castCount === k}">${k} ${k === 1 ? "character" : "characters"}</button>`).join("")}</div>
+        ${rows}
+        <p class="note">Only you enter the cast. In this prototype the sample stories fit characters in loosely. Real story writing (v0.2) builds the whole story around them.</p>
+      </div>`;
+  }
+
+  function viewPaste() {
+    return `
+      <div><h1>Paste a story</h1><p class="sub">Use a story you or Claude wrote elsewhere. It still goes through review and approval.</p></div>
+      <div class="card">
+        <label class="field" for="pasteText">Your story
+          <span class="hint">One line per paragraph. To give a line to a character, start it with their name and a colon, like <b>Narrator:</b> or <b>${esc(state.cast[0].name)}:</b>. A first line starting with # becomes the title.</span>
+          <textarea class="big" id="pasteText" placeholder="# ${esc(state.profile.name)} and the Big Truck&#10;Narrator: Today ${esc(state.profile.name)} drove a big red truck.&#10;${esc(state.cast[0].name)}: Beep beep!">${esc(state.pasteText)}</textarea>
+        </label>
+        <p class="note">Characters you chose on the previous screen get their own voices. Any other line is read by the narrator.</p>
+        <div class="row"><button class="btn btn-ghost" id="pasteback">Back</button><button class="btn btn-primary" id="pastego">Review my story</button></div>
+      </div>`;
+  }
+
   function viewCreate() {
+    if (state.pasteMode) return viewPaste();
     if (state.loading) {
       return `<div class="card loading"><div class="moon" aria-hidden="true"></div><h2>Writing ${esc(state.profile.name)}'s story…</h2><p class="sub">In the prototype this is a sample story. In v0.2, Claude writes it from your prompt.</p></div>`;
     }
@@ -403,8 +539,10 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
         </label>
         <div class="chips" aria-label="Try an example">${ex.map(e => `<button class="chip" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
         <p class="note">Length: about 3–5 minutes when read aloud. Sample stories in this prototype are shorter.</p>
-        <button class="btn btn-primary" id="write">Write the story</button>
-      </div>`;
+      </div>
+      ${castPicker()}
+      <button class="btn btn-primary" id="write">Write the story</button>
+      <button class="linkbtn" id="topaste">Have a story already? Paste it instead</button>`;
   }
 
   function viewReview() {
@@ -427,7 +565,7 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
         ${edits ? `<p class="note">${edits} line${edits > 1 ? "s" : ""} edited by you.</p>` : ""}
       </div>
       <div class="row">
-        <button class="btn btn-ghost" id="regen">Try another version</button>
+        ${s.pasted ? "" : '<button class="btn btn-ghost" id="regen">Try another version</button>'}
         <button class="btn btn-leaf" id="approve">Approve &amp; make audio</button>
       </div>
       <button class="btn btn-ghost" id="discard">Discard draft</button>`;
@@ -520,6 +658,16 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
     if (t.dataset.goto) { state.tab = t.dataset.goto; render(); window.scrollTo(0, 0); return; }
     if (t.dataset.mode) { state.mode = t.dataset.mode; state.prompt = ($("#prompt") || {}).value || state.prompt; render(); return; }
     if (t.dataset.example) { state.prompt = t.dataset.example; render(); return; }
+    if (t.dataset.ccount) { state.castCount = +t.dataset.ccount; state.prompt = ($("#prompt") || {}).value || state.prompt; save(); render(); return; }
+    if (t.dataset.idea) { const [i, nm, kd] = t.dataset.idea.split("|"); state.cast[+i].name = nm; state.cast[+i].kind = kd; state.prompt = ($("#prompt") || {}).value || state.prompt; save(); render(); return; }
+    if (t.dataset.cvoice) { const [i, k] = t.dataset.cvoice.split("|"); state.cast[+i].voice = k; state.prompt = ($("#prompt") || {}).value || state.prompt; save(); render(); return; }
+    if (t.id === "topaste") { state.prompt = ($("#prompt") || {}).value || state.prompt; state.pasteMode = true; render(); window.scrollTo(0, 0); return; }
+    if (t.id === "pasteback") { state.pasteMode = false; render(); return; }
+    if (t.id === "pastego") {
+      const txt = ($("#pasteText") || {}).value || "";
+      if (!txt.trim()) { toast("Paste your story first"); $("#pasteText").focus(); return; }
+      state.pasteText = txt; state.draft = parsePaste(txt); state.pasteMode = false; render(); window.scrollTo(0, 0); return;
+    }
     if (t.id === "write") {
       state.prompt = $("#prompt").value.trim();
       if (state.mode === "social" && !state.prompt) { toast("Add a sentence about what's happening"); $("#prompt").focus(); return; }
@@ -556,6 +704,9 @@ nav.tabs button[aria-current="page"] { color: var(--sky); }
   document.addEventListener("input", e => {
     const t = e.target;
     if (t.id === "prompt") state.prompt = t.value;
+    if (t.id === "pasteText") state.pasteText = t.value;
+    if (t.dataset && t.dataset.cname != null) { state.cast[+t.dataset.cname].name = t.value; save(); }
+    if (t.dataset && t.dataset.ckind != null) { state.cast[+t.dataset.ckind].kind = t.value; save(); }
     if (t.dataset && t.dataset.line != null && state.draft) {
       const l = state.draft.lines[+t.dataset.line]; l.text = t.value; l.edited = true;
       t.closest(".line").classList.add("edited"); autosize(t);

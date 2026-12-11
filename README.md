@@ -4,7 +4,7 @@
 
 Little Ears turns a short parent prompt ("Sam is nervous about the doctor tomorrow") into a 3–5 minute audio story starring their child, with a narrator and character voices. Nothing plays until a parent has read and approved it.
 
-> Status: **Prototype v0.1** — clickable front-end with sample stories and in-browser voices. Real story generation and hosted audio come next (see [Roadmap](#roadmap)).
+> Status: **Prototype v0.15** — clickable front-end with sample stories and in-browser voices. Real story generation and hosted audio come next (see [Roadmap](#roadmap)).
 
 ---
 
@@ -62,6 +62,7 @@ Open [`prototype/index.html`](prototype/index.html) in a browser (best on a phon
 ## Roadmap
 
 - [x] **v0.1** Clickable prototype: profile, modes, review/edit/approve gate, character voices, library
+- [x] **v0.15** Parent picks 1–3 characters (name, kind, voice) and can paste in a story written elsewhere; both still go through the approval gate
 - [ ] **v0.2** Real story generation with the Claude API, deployed on Cloudflare Workers
 - [ ] **v0.3** Server-side audio (Workers AI TTS) stored in R2, offline playback (installable web app)
 - [ ] **v0.4** Premium character voices (ElevenLabs) behind the same voice interface
