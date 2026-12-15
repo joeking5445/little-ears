@@ -59,3 +59,7 @@ audio     (story_id, line_index, r2_key, voice_id)
 | GitHub | Free |
 | Claude API | ~1–2¢ per story |
 | Voices | Free TTS to start |
+
+## Deployment (v0.15)
+
+The prototype is a single static page, so it is published as a Cloudflare Worker with static assets and no server code. `wrangler.jsonc` at the repo root tells Cloudflare to serve the `prototype/` folder. The repo is connected in the Cloudflare dashboard (Workers & Pages, Import a repository), so each merge to `main` redeploys automatically. Static file requests are free. When v0.2 adds an API, the same Worker gains a `main` script and a D1 binding; the deploy path stays the same.
