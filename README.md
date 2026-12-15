@@ -46,6 +46,7 @@ Open [`prototype/index.html`](prototype/index.html) in a browser (best on a phon
 
 - [Product brief](docs/product-brief.md) — problem, users, v1 scope, success metrics, open questions
 - [Architecture](docs/architecture.md) — how Claude, Cloudflare and GitHub fit together, and why
+- [Review team](docs/agents.md) — six specialist AI reviewers (safety, child development, story editing, design, portfolio) and how they're tested
 - [CLAUDE.md](CLAUDE.md) — working agreement for the AI coding agent that builds this
 
 ## Stack
@@ -70,3 +71,5 @@ Open [`prototype/index.html`](prototype/index.html) in a browser (best on a phon
 ## How this is built
 
 This project is also my hands-on exploration of **agentic coding**. An AI agent (Claude) writes the code; I act as product owner and reviewer. Every change lands as a pull request with a plain-English summary, and nothing merges without my review. The commit history is meant to be readable as the story of how the product was built.
+
+A small team of specialist AI reviewers (safety, child development, story editing, design, portfolio) checks the work before it reaches me. They advise; I decide. See [the review team](docs/agents.md).
