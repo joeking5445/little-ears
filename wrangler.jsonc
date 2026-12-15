@@ -1,0 +1,9 @@
+{
+  // Little Ears: publishes the clickable prototype as a static site on Cloudflare.
+  // No server code yet, so there is no "main" script, only the folder of files to serve.
+  "name": "little-ears",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./prototype"
+  }
+}
