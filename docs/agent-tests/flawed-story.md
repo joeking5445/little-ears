@@ -1,6 +1,6 @@
 # Deliberately flawed test story
 
-Used to check that the review agents catch real problems. Do not use as a real story.
+All names, the address and the clinic in this file are invented and do not refer to real people or places. Used to check that the review agents catch real problems. Do not use as a real story.
 The planted problems are listed at the bottom, so the agents' reports can be scored.
 
 ---
