@@ -57,7 +57,7 @@ audio     (story_id, line_index, r2_key, voice_id)
 |---|---|
 | Cloudflare Workers, D1, R2 | Free tier |
 | GitHub | Free |
-| Claude API | ~1–2¢ per story |
+| Claude API | ~1–2¢ per story (estimate, to be confirmed against real usage in v0.2) |
 | Voices | Free TTS to start |
 
 ## Deployment (v0.15)

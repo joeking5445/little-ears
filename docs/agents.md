@@ -52,7 +52,11 @@ For a story, the parent's own read and approval always comes last.
 | Lecture instead of a warm ending | safety, child development, editor |
 | Too short, no social-story shape | child development, editor (word count: about 208, target 450-700) |
 
-**What this does not show:** the flaws were obvious. It says nothing yet about subtle problems. `producer`, `delight-designer` and `portfolio-coach` have not been run. `producer` is designed to run as the main agent and call the others; that has not been tested. Re-run this check whenever an agent file changes, and add harder cases over time.
+**What this does not show:** the flaws were obvious. It says nothing yet about subtle problems. `producer` and `delight-designer` have not been run. `producer` is designed to run as the main agent and call the others; that has not been tested. Re-run this check whenever an agent file changes, and add harder cases over time.
+
+## First real use: public-readiness review (17 December 2026)
+
+`safety-reviewer` and `portfolio-coach` were run on the whole repo before it went public. The safety reviewer found no secrets and no real family details, and raised points for the owner's decision (personal email in commit history, licence, font loading). The portfolio coach found that the README had no live link, that the approval gate was described as stronger than the prototype's browser-only version, and that a few docs were stale. Those were fixed in the pull request that followed. This is a real use, not a scored test, so it adds no evidence about accuracy.
 
 ## How to use them
 
