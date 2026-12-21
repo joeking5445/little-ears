@@ -66,7 +66,7 @@ Open [`prototype/index.html`](prototype/index.html) in a browser (best on a phon
 
 - [x] **v0.1** Clickable prototype: profile, modes, review/edit/approve gate, character voices, library
 - [x] **v0.15** Parent picks 1–3 characters (name, kind, voice) and can paste in a story written elsewhere; both still go through the approval gate
-- [ ] **v0.2** (next) Real story generation with the Claude API, deployed on Cloudflare Workers
+- [ ] **v0.2** (next) Real story generation with the Claude API, deployed on Cloudflare Workers ([plan](docs/v0.2-plan.md))
 - [ ] **v0.3** Server-side audio (Workers AI TTS) stored in R2, offline playback (installable web app)
 - [ ] **v0.4** Premium character voices (ElevenLabs) behind the same voice interface
 - [ ] **Later** Spoken prompts, parent's own voice (with explicit consent), sharing with family
