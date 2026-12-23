@@ -1,9 +1,15 @@
 {
-  // Little Ears: publishes the clickable prototype as a static site on Cloudflare.
-  // No server code yet, so there is no "main" script, only the folder of files to serve.
+  // Little Ears: a small Worker (src/index.ts) in front of the static prototype.
   "name": "little-ears",
+  "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./prototype"
-  }
+    "directory": "./prototype",
+    "binding": "ASSETS",
+    // Send /api/* to the Worker first; everything else is served as static files.
+    "run_worker_first": ["/api/*"]
+  },
+  // Lets Cloudflare build a preview of each pull request (it runs `wrangler preview`,
+  // which refuses to start without this block). Empty means "use the defaults".
+  "previews": {}
 }
