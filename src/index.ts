@@ -7,6 +7,8 @@
 export interface Env {
   // Serves the files in /prototype (set up in wrangler.jsonc).
   ASSETS: Fetcher;
+  // Story database (set up in wrangler.jsonc). Not used by any endpoint yet.
+  DB: D1Database;
 }
 
 export default {

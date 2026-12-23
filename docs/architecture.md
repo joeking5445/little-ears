@@ -39,11 +39,17 @@ One Cloudflare Worker serves both the web page and the small API behind it. Keep
 ## Data model (v0.2)
 
 ```
-profiles  (id, child_name, age_years, favorites, people, created_at)
-stories   (id, profile_id, mode, prompt, script_json, status[draft|approved],
-           favorite, created_at, approved_at)
-audio     (story_id, line_index, r2_key, voice_id)
+stories  (id, title, mode, script_json, status[draft|approved], favorite,
+          created_at, approved_at)
 ```
+
+Decision (23 December 2026): **the server stores no child data.** There is no profile table and no stored prompt. The child's name, age, favorites and people stay in the parent's browser. Stories are saved with the placeholder `{{child}}`, which the browser replaces with the real name when it shows or reads the story. Parents should use roles ("Grandma"), not names, for the people in a story.
+
+Database rules (enforced by the database itself, not just the code): `status` can only be `draft` or `approved`; `mode` can only be `social`, `adventure` or `bedtime`; and a story has an approval time if and only if it is approved.
+
+Audio (v0.3) will add a table linking each story line to a file in R2.
+
+Migrations live in `migrations/`. The first one (`0001_create_stories.sql`) was applied to the live database by hand and recorded in `d1_migrations`, because this project has no deploy-time migration step yet. Later migrations are applied the same way until that exists.
 
 ## How the pieces connect for development
 

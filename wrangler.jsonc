@@ -9,6 +9,14 @@
     // Send /api/* to the Worker first; everything else is served as static files.
     "run_worker_first": ["/api/*"]
   },
+  // Story database (Cloudflare D1). The id is a public identifier, not a secret.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "little-ears",
+      "database_id": "b7c32a2b-69ca-421c-8766-7e90d56fb1e3"
+    }
+  ],
   // Lets Cloudflare build a preview of each pull request (it runs `wrangler preview`,
   // which refuses to start without this block). Empty means "use the defaults".
   "previews": {}
