@@ -51,6 +51,8 @@ npm run dev        # serves the prototype and the API at http://localhost:8787
 
 Check the server is alive at `/api/health`.
 
+Run the tests with `npm test`. For local API work, put `APP_PASSCODE=anything` in a `.dev.vars` file (it is git-ignored).
+
 ## Docs
 
 - [Product brief](docs/product-brief.md) — problem, users, v1 scope, success metrics, open questions
