@@ -42,6 +42,15 @@ Parent sets up a profile  →  types a prompt + picks a mode  →  reviews, edit
 
 Open [`prototype/index.html`](prototype/index.html) in a browser (best on a phone). The prototype uses sample stories in place of AI generation and your device's built-in voices for narration, so it runs with no accounts or keys.
 
+## Run it locally (v0.2)
+
+```
+npm install
+npm run dev        # serves the prototype and the API at http://localhost:8787
+```
+
+Check the server is alive at `/api/health`.
+
 ## Docs
 
 - [Product brief](docs/product-brief.md) — problem, users, v1 scope, success metrics, open questions
