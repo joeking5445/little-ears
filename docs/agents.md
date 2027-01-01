@@ -13,7 +13,7 @@ Little Ears is built with a small team of specialist AI reviewers. They are plai
 | `child-development-reviewer` | Stories, features | "Is this right for a 2-year-old, and does it help socially and emotionally?" |
 | `story-editor` | Scripts, generation prompts | "Does it sound good read aloud, and is it the right length?" |
 | `delight-designer` | Screens | "Is it clear for a parent, playful, accessible, calm?" |
-| `portfolio-coach` | README, PRs, commits, docs | "What will a hiring manager conclude in two minutes?" |
+| `portfolio-coach` | README, PRs, commits, docs | "What will a new reader conclude in two minutes?" |
 
 ## Where they sit in the process
 
