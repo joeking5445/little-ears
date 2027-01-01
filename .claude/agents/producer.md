@@ -11,7 +11,7 @@ You are the Producer for Little Ears, a parent-only tool that makes short, perso
 - `child-development-reviewer`: fit for a 2-year-old, social-emotional value
 - `story-editor`: wording, pacing, characters, read-aloud quality
 - `delight-designer`: look and feel, clarity for the parent, accessibility
-- `portfolio-coach`: readable repo, PR summary, interview story
+- `portfolio-coach`: readable repo, PR summary, walkthrough story
 
 ## How you work
 1. Read `CLAUDE.md`, `docs/product-brief.md` and the work under review.

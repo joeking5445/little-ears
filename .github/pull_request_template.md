@@ -17,4 +17,4 @@
 - [ ] `docs/` updated if a decision changed
 
 ## What I learned
-<!-- One or two lines. Something I could explain in an interview. -->
+<!-- One or two lines. Something I could explain to someone new to the project. -->
